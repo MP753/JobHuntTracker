@@ -66,6 +66,13 @@ when the duplication is real, not in advance.
 - Report what was verified and what was not.
 - Commit or push only when asked.
 
+## Commits
+
+- Conventional Commits: `type(scope): summary`, e.g. `feat(applications): add CreateApplication slice`.
+- Types: feat, fix, refactor, test, docs, build, chore. Scope is the module name, if any.
+- Summary in English, imperative, max 72 characters. The body explains why, not what.
+- One slice or one logical change per commit.
+
 ## Commands
 
     dotnet build JobHuntTracker.slnx
