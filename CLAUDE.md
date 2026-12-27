@@ -11,13 +11,15 @@ in a .NET 10 modular monolith, built with AI agents under human review.
 - FastEndpoints for HTTP endpoints
 - Our own `ICommand` / `IQuery` handlers for CQRS (not MediatR, not the FastEndpoints command bus)
 - EF Core for commands, Dapper for queries
+- PostgreSQL, one schema per module
 - FluentValidation
 - Scrutor for handler registration and decoration
 
 ## Architecture
 
 - Each module lives in `src/Modules/<Module>/` and owns its domain, features and data.
-- A module may use another module only through its `Contracts`.
+- Each module has two projects: the module itself and its `.Contracts`. Other modules may reference
+  only `.Contracts`.
 - Domain code does not depend on FastEndpoints, FluentValidation or persistence.
 - Aggregates protect their own invariants: private setters, behavior methods, no public state changes.
 - Commands change state and use EF Core: load the aggregate, call its behavior, save.
