@@ -33,7 +33,8 @@ logic. From the outside in:
 
 1. **Logging**: use case name, duration and outcome. Never log personal data.
 2. **Errors**: logs an unexpected exception and turns it into a failed `Result`. Lets cancellation
-   through.
+   through. Exception messages never contain user data, and EF Core's
+   `EnableSensitiveDataLogging` stays off.
 3. **Validation**: runs the FluentValidation validators and returns a failed `Result` before the
    handler is called.
 
