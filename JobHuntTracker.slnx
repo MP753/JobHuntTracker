@@ -6,4 +6,10 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/src/" />
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/JobHuntTracker.Common/JobHuntTracker.Common.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JobHuntTracker.Common.Tests/JobHuntTracker.Common.Tests.csproj" />
+  </Folder>
 </Solution>
