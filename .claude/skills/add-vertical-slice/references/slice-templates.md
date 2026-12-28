@@ -6,8 +6,8 @@ adjust to the shared types in the code if they differ. The templates assume:
 - `ICommandHandler<TCommand, TResponse>` and `IQueryHandler<TQuery, TResponse>` with
   `Task<Result<TResponse>> Handle(..., CancellationToken)`
 - `Error(Code, Message, ErrorType)` and `Result.Success(value)` / `Result.Failure<T>(error)`
-- `error.ToProblem()`, a shared extension that maps an `Error` to an HTTP problem response
-- shared types in the namespace `JobHuntTracker.Common`
+- `error.ToProblem()` in `JobHuntTracker.Common.Web`, which maps an `Error` to an HTTP problem response
+- all other shared types in the namespace `JobHuntTracker.Common`
 
 ## Domain
 
@@ -144,6 +144,7 @@ internal sealed class CreateApplicationCommandValidator : AbstractValidator<Crea
 ```csharp
 using FastEndpoints;
 using JobHuntTracker.Common;
+using JobHuntTracker.Common.Web;
 using Microsoft.AspNetCore.Http;
 using ICreateApplicationHandler = JobHuntTracker.Common.ICommandHandler<
     JobHuntTracker.Modules.Applications.Features.CreateApplication.CreateApplicationCommand,
@@ -157,6 +158,7 @@ internal sealed class CreateApplicationEndpoint(ICreateApplicationHandler handle
     public override void Configure()
     {
         Post("/api/applications");
+        RequestBinder(new RequestBinder<CreateApplicationCommand>(BindingSource.JsonBody));
         AllowAnonymous();
     }
 
@@ -243,6 +245,7 @@ internal sealed class GetApplicationQueryHandler(NpgsqlDataSource dataSource)
 ```csharp
 using FastEndpoints;
 using JobHuntTracker.Common;
+using JobHuntTracker.Common.Web;
 using Microsoft.AspNetCore.Http;
 
 namespace JobHuntTracker.Modules.Applications.Features.GetApplication;

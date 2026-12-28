@@ -57,6 +57,11 @@ Handlers and validators are found by assembly scanning, so a slice needs no regi
 - **Using FastEndpoints' `ICommand` or `ICommandHandler`.** The names match ours. In an endpoint that
   imports both namespaces the compiler reports an ambiguous reference; use an alias, as in the
   template. In other files do not import `FastEndpoints` at all.
+- **Letting the query string override the body.** FastEndpoints binds both by default. Limit commands to
+  the sources they need, as the template does with `BindingSource.JsonBody`. Add
+  `BindingSource.RouteValues` when an id comes from the route.
+- **Validating text the aggregate changes.** If the aggregate trims a value, measure the trimmed length
+  in the validator too.
 - **Reading another module's tables or internal types.** Use its `Contracts`.
 - **Loading an aggregate in a query**, or returning one from an endpoint.
 
