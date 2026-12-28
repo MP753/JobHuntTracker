@@ -71,6 +71,12 @@ internal sealed class ApplicationsDbContext(DbContextOptions<ApplicationsDbConte
 Put one `IEntityTypeConfiguration<T>` per entity in `Data/`. Map table and column names explicitly to
 `snake_case`, since Dapper queries use those names, and set string lengths.
 
+Add the first migration, then review it. EF Core generates a block-scoped namespace, which fails our
+build, so format the migration before building:
+
+    dotnet ef migrations add <Name> --project <module project> --startup-project src/JobHuntTracker.Api --context <Module>DbContext --output-dir Data/Migrations
+    dotnet format style <module .csproj> --diagnostics IDE0161 --severity error --include <module project>/Data/Migrations/
+
 ## 4. Registration
 
 ```csharp
@@ -113,8 +119,11 @@ public static class ApplicationsModule
 - The host calls `Add<Module>Module()` and registers `NpgsqlDataSource` and `TimeProvider` once.
 - Decorators are shared, so the host applies them once, after all modules are registered. With
   Scrutor the last one applied is the outermost, so the order is validation, errors, logging. Apply
-  them to both command and query handlers.
-- Check that FastEndpoints discovers the endpoints in the module's assembly.
+  them to both command and query handlers. `AddCommandHandlerDecorators()` in
+  `JobHuntTracker.Common` does this for commands.
+- FastEndpoints throws at startup while no endpoint exists, which also breaks `dotnet ef`. In the first
+  module, add `AddFastEndpoints()` and `UseFastEndpoints()` together with the first slice, and check
+  that it discovers endpoints in the module's assembly.
 
 ## 5. Finish
 
