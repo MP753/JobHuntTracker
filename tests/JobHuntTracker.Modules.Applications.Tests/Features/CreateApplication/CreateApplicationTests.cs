@@ -1,0 +1,161 @@
+using System.Net;
+using System.Net.Http.Json;
+using JobHuntTracker.Modules.Applications.Data;
+using JobHuntTracker.Modules.Applications.Domain.Applications;
+using JobHuntTracker.Modules.Applications.Features.CreateApplication;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace JobHuntTracker.Modules.Applications.Tests.Features.CreateApplication;
+
+public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFixture>
+{
+    private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ValidApplication_IsSavedAsApplied()
+    {
+        CreateApplicationCommand command = new("Contoso", ".NET Developer", "We are hiring.\nJoin us! čćžšđ");
+        DateTime before = DateTime.UtcNow;
+
+        using HttpResponseMessage response = await Post(command);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Guid id = await response.Content.ReadFromJsonAsync<Guid>(CancellationToken);
+        Assert.Equal($"/api/applications/{id}", response.Headers.Location?.OriginalString);
+
+        Application saved = Assert.Single(await FindByCompany(command.Company));
+        Assert.Equal(id, saved.Id);
+        Assert.Equal(command.Position, saved.Position);
+        Assert.Equal(command.JobDescription, saved.JobDescription);
+        Assert.Equal(ApplicationStatus.Applied, saved.Status);
+        Assert.InRange(saved.CreatedAtUtc, before.AddSeconds(-1), DateTime.UtcNow.AddSeconds(1));
+    }
+
+    [Fact]
+    public async Task EmptyFields_AreRejectedPerField()
+    {
+        int countBefore = await Count();
+
+        using HttpResponseMessage response = await Post(new CreateApplicationCommand("", " ", ""));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
+        Assert.Equal(countBefore, await Count());
+    }
+
+    [Fact]
+    public async Task MissingFields_AreRejectedPerField()
+    {
+        using HttpResponseMessage response = await Post(new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
+    }
+
+    [Fact]
+    public async Task TooLongFields_AreRejectedPerField()
+    {
+        int countBefore = await Count();
+
+        using HttpResponseMessage response = await Post(new CreateApplicationCommand(
+            Text(Application.CompanyMaxLength + 1),
+            Text(Application.PositionMaxLength + 1),
+            Text(Application.JobDescriptionMaxLength + 1)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
+        Assert.Equal(countBefore, await Count());
+    }
+
+    [Fact]
+    public async Task LongestAllowedJobDescription_IsSaved()
+    {
+        CreateApplicationCommand command = new(
+            "Longest ad",
+            "Developer",
+            Text(Application.JobDescriptionMaxLength));
+
+        using HttpResponseMessage response = await Post(command);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany(command.Company));
+        Assert.Equal(command.JobDescription, saved.JobDescription);
+    }
+
+    [Fact]
+    public async Task SurroundingWhitespace_DoesNotCountTowardsTheLimit()
+    {
+        string company = new('p', Application.CompanyMaxLength);
+        string position = Text(Application.PositionMaxLength);
+        string jobDescription = Text(Application.JobDescriptionMaxLength);
+
+        using HttpResponseMessage response = await Post(
+            new CreateApplicationCommand($" {company} ", $" {position} ", $"{jobDescription}\n\n\n"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany(company));
+        Assert.Equal(position, saved.Position);
+        Assert.Equal(jobDescription, saved.JobDescription);
+    }
+
+    [Fact]
+    public async Task NullCharacters_AreRejectedPerField()
+    {
+        // PostgreSQL cannot store them in a text column.
+        using HttpResponseMessage response = await Post(new CreateApplicationCommand("a\0b", "a\0b", "a\0b"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
+    }
+
+    [Fact]
+    public async Task QueryString_DoesNotOverrideTheBody()
+    {
+        using HttpResponseMessage response = await Post(
+            new CreateApplicationCommand("From body", "Developer", "We are hiring."),
+            "?company=From%20query");
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Single(await FindByCompany("From body"));
+        Assert.Empty(await FindByCompany("From query"));
+    }
+
+    private static string Text(int length) => new('x', length);
+
+    private static async Task<IEnumerable<string>> InvalidFields(HttpResponseMessage response)
+    {
+        ValidationProblemDetails? problem =
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(CancellationToken);
+
+        return problem!.Errors.Keys.Order(StringComparer.Ordinal);
+    }
+
+    private async Task<HttpResponseMessage> Post<TBody>(TBody body, string queryString = "")
+    {
+        using HttpClient client = api.CreateClient();
+
+        return await client.PostAsJsonAsync($"/api/applications{queryString}", body, CancellationToken);
+    }
+
+    private async Task<List<Application>> FindByCompany(string company)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        ApplicationsDbContext dbContext = scope.ServiceProvider.GetRequiredService<ApplicationsDbContext>();
+
+        return await dbContext.Applications
+            .AsNoTracking()
+            .Where(application => application.Company == company)
+            .ToListAsync(CancellationToken);
+    }
+
+    private async Task<int> Count()
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        ApplicationsDbContext dbContext = scope.ServiceProvider.GetRequiredService<ApplicationsDbContext>();
+
+        return await dbContext.Applications.CountAsync(CancellationToken);
+    }
+}

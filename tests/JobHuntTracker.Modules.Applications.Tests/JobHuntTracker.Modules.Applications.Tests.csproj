@@ -5,10 +5,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\JobHuntTracker.Api\JobHuntTracker.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\Applications\JobHuntTracker.Modules.Applications\JobHuntTracker.Modules.Applications.csproj" />
   </ItemGroup>
 </Project>

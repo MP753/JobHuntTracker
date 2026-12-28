@@ -1,3 +1,4 @@
+using FastEndpoints;
 using JobHuntTracker.Common.Decorators;
 using JobHuntTracker.Modules.Applications;
 using Npgsql;
@@ -15,6 +16,10 @@ builder.Services.AddApplicationsModule();
 // After all modules, so that every handler is decorated.
 builder.Services.AddCommandHandlerDecorators();
 
+builder.Services.AddFastEndpoints();
+
 WebApplication app = builder.Build();
+
+app.UseFastEndpoints();
 
 await app.RunAsync();

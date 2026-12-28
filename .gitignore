@@ -4,6 +4,7 @@
 # Ignore build output folders
 bin/
 obj/
+TestResults/
 
 # User-specific files
 *.user
