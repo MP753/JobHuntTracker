@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="FastEndpoints" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
@@ -9,5 +10,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Common\JobHuntTracker.Common\JobHuntTracker.Common.csproj" />
+    <ProjectReference Include="..\..\..\Common\JobHuntTracker.Common.Web\JobHuntTracker.Common.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only this module's own tests, which apply the migrations through the internal DbContext. -->
+    <InternalsVisibleTo Include="JobHuntTracker.Modules.Applications.Tests" />
   </ItemGroup>
 </Project>
