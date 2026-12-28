@@ -5,11 +5,20 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
-  <Folder Name="/src/" />
+  <Folder Name="/src/">
+    <Project Path="src/JobHuntTracker.Api/JobHuntTracker.Api.csproj" />
+  </Folder>
   <Folder Name="/src/Common/">
+    <Project Path="src/Common/JobHuntTracker.Common.Web/JobHuntTracker.Common.Web.csproj" />
     <Project Path="src/Common/JobHuntTracker.Common/JobHuntTracker.Common.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Applications/">
+    <Project Path="src/Modules/Applications/JobHuntTracker.Modules.Applications.Contracts/JobHuntTracker.Modules.Applications.Contracts.csproj" />
+    <Project Path="src/Modules/Applications/JobHuntTracker.Modules.Applications/JobHuntTracker.Modules.Applications.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/JobHuntTracker.Common.Tests/JobHuntTracker.Common.Tests.csproj" />
+    <Project Path="tests/JobHuntTracker.Modules.Applications.Tests/JobHuntTracker.Modules.Applications.Tests.csproj" />
   </Folder>
 </Solution>
