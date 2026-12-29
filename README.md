@@ -1,4 +1,33 @@
-# JobHuntTracker
+# JobHunt Tracker
+
+A .NET 10 modular monolith for tracking job applications, built with Claude Code as an AI pair
+programmer. Work in progress.
+
+## What works today
+
+- `POST /api/applications` saves an application together with the text of the job ad, because ads
+  are often taken down.
+
+## How it is built
+
+I plan and review the work, and Claude Code writes most of the code. Each step follows the same path:
+
+1. I approve a short plan.
+2. The agent follows the architecture rules in [CLAUDE.md](CLAUDE.md) and the skills in
+   [.claude/skills](.claude/skills).
+3. A hook builds the solution before the agent can finish. Warnings count as errors.
+4. An AI code review looks for problems, and I decide what gets fixed.
+5. When a mistake could happen again, the skill is updated.
+
+The [merged pull requests](https://github.com/MP753/JobHuntTracker/pulls?q=is%3Apr+is%3Amerged)
+describe the decisions, what the reviews found and what was not covered yet.
+
+## Architecture
+
+- Each module owns its domain, features and database schema. Other modules can use only its contracts.
+- Each use case is one folder: command, handler, validator and endpoint.
+- Validation, error handling and logging are decorators, so handlers contain only use case logic.
+- Commands use EF Core. Queries will use Dapper.
 
 ## Run locally
 
