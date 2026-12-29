@@ -9,7 +9,6 @@
     <Project Path="src/JobHuntTracker.Api/JobHuntTracker.Api.csproj" />
   </Folder>
   <Folder Name="/src/Common/">
-    <Project Path="src/Common/JobHuntTracker.Common.Web/JobHuntTracker.Common.Web.csproj" />
     <Project Path="src/Common/JobHuntTracker.Common/JobHuntTracker.Common.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />

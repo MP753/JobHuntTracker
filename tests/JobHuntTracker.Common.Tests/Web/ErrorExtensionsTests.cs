@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Xunit;
 
-namespace JobHuntTracker.Common.Tests;
+namespace JobHuntTracker.Common.Tests.Web;
 
 public sealed class ErrorExtensionsTests
 {

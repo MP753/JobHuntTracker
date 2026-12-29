@@ -10,7 +10,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Common\JobHuntTracker.Common\JobHuntTracker.Common.csproj" />
-    <ProjectReference Include="..\..\..\Common\JobHuntTracker.Common.Web\JobHuntTracker.Common.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
