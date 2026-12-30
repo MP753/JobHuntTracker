@@ -2,5 +2,10 @@ using JobHuntTracker.Common;
 
 namespace JobHuntTracker.Modules.Applications.Features.CreateApplication;
 
-public sealed record CreateApplicationCommand(string Company, string Position, string JobDescription)
-    : ICommand<Guid>;
+// The flags are nullable so that the validator can tell a missing value from false.
+public sealed record CreateApplicationCommand(
+    string Company,
+    string Position,
+    string JobDescription,
+    bool? IsB2B,
+    bool? IsInSerbia) : ICommand<Guid>;
