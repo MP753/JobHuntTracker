@@ -27,4 +27,19 @@ public static class ApplicationErrors
         "Applications.JobDescriptionTooLong",
         $"Job description must not exceed {Application.JobDescriptionMaxLength} characters.",
         ErrorType.Validation);
+
+    public static readonly Error ExpectedSalaryTooLong = new(
+        "Applications.ExpectedSalaryTooLong",
+        $"Expected salary must not exceed {Application.ExpectedSalaryMaxLength} characters.",
+        ErrorType.Validation);
+
+    public static readonly Error SalaryRangeTooLong = new(
+        "Applications.SalaryRangeTooLong",
+        $"Salary range must not exceed {Application.SalaryRangeMaxLength} characters.",
+        ErrorType.Validation);
+
+    public static readonly Error ConclusionTooLong = new(
+        "Applications.ConclusionTooLong",
+        $"Conclusion must not exceed {Application.ConclusionMaxLength} characters.",
+        ErrorType.Validation);
 }

@@ -107,5 +107,81 @@ public sealed class ApplicationTests
         Assert.Equal(ApplicationErrors.JobDescriptionTooLong, result.Error);
     }
 
+    [Fact]
+    public void SetDetails_KeepsTrimmedText()
+    {
+        Application application = CreateValid();
+
+        Result result = application.SetDetails(" 3500 EUR ", " 3000-4000 EUR ", " Liked them.\nGood team. ");
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("3500 EUR", application.ExpectedSalary);
+        Assert.Equal("3000-4000 EUR", application.SalaryRange);
+        Assert.Equal("Liked them.\nGood team.", application.Conclusion);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SetDetails_WithBlankText_StoresNoValue(string? text)
+    {
+        Application application = CreateValid();
+        application.SetDetails("3500 EUR", "3000-4000 EUR", "Liked them.");
+
+        Result result = application.SetDetails(text, text, text);
+
+        Assert.True(result.IsSuccess);
+        Assert.Null(application.ExpectedSalary);
+        Assert.Null(application.SalaryRange);
+        Assert.Null(application.Conclusion);
+    }
+
+    [Fact]
+    public void SetDetails_WithTextAtMaxLength_Succeeds()
+    {
+        // Surrounding spaces are trimmed first, so they do not count towards the limit.
+        Result result = CreateValid().SetDetails(
+            $" {Text(Application.ExpectedSalaryMaxLength)} ",
+            $" {Text(Application.SalaryRangeMaxLength)} ",
+            $" {Text(Application.ConclusionMaxLength)} ");
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public void SetDetails_WithTooLongExpectedSalary_Fails()
+    {
+        Result result = CreateValid().SetDetails(Text(Application.ExpectedSalaryMaxLength + 1), null, null);
+
+        Assert.Equal(ApplicationErrors.ExpectedSalaryTooLong, result.Error);
+    }
+
+    [Fact]
+    public void SetDetails_WithTooLongSalaryRange_Fails()
+    {
+        Result result = CreateValid().SetDetails(null, Text(Application.SalaryRangeMaxLength + 1), null);
+
+        Assert.Equal(ApplicationErrors.SalaryRangeTooLong, result.Error);
+    }
+
+    [Fact]
+    public void SetDetails_WithTooLongConclusion_FailsAndChangesNothing()
+    {
+        Application application = CreateValid();
+        application.SetDetails("3500 EUR", "3000-4000 EUR", "Liked them.");
+
+        // The conclusion is checked last, so the other two values were already accepted.
+        Result result = application.SetDetails("1 EUR", "2 EUR", Text(Application.ConclusionMaxLength + 1));
+
+        Assert.Equal(ApplicationErrors.ConclusionTooLong, result.Error);
+        Assert.Equal("3500 EUR", application.ExpectedSalary);
+        Assert.Equal("3000-4000 EUR", application.SalaryRange);
+        Assert.Equal("Liked them.", application.Conclusion);
+    }
+
+    private static Application CreateValid() =>
+        Application.Create("Contoso", "Developer", "We are hiring.", false, false, Now).Value;
+
     private static string Text(int length) => new('x', length);
 }

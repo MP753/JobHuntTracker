@@ -12,12 +12,20 @@ internal sealed class CreateApplicationCommandValidator : AbstractValidator<Crea
         ValidateText(RuleFor(command => command.JobDescription), Application.JobDescriptionMaxLength);
         RuleFor(command => command.IsB2B).NotNull();
         RuleFor(command => command.IsInSerbia).NotNull();
+        ValidateOptionalText(RuleFor(command => command.ExpectedSalary), Application.ExpectedSalaryMaxLength);
+        ValidateOptionalText(RuleFor(command => command.SalaryRange), Application.SalaryRangeMaxLength);
+        ValidateOptionalText(RuleFor(command => command.Conclusion), Application.ConclusionMaxLength);
     }
 
     private static void ValidateText(IRuleBuilder<CreateApplicationCommand, string> rule, int maxLength)
     {
+        rule.NotEmpty();
+        ValidateOptionalText(rule, maxLength);
+    }
+
+    private static void ValidateOptionalText(IRuleBuilder<CreateApplicationCommand, string?> rule, int maxLength)
+    {
         rule
-            .NotEmpty()
             // The aggregate trims the text, so surrounding whitespace does not count here either.
             .Must(text => text is null || text.Trim().Length <= maxLength)
             .WithMessage($"'{{PropertyName}}' must not exceed {maxLength} characters.")

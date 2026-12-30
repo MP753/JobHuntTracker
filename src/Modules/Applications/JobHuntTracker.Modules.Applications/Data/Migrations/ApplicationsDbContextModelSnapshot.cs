@@ -35,9 +35,19 @@ namespace JobHuntTracker.Modules.Applications.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("company");
 
+                    b.Property<string>("Conclusion")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("conclusion");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
+
+                    b.Property<string>("ExpectedSalary")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("expected_salary");
 
                     b.Property<bool>("IsB2B")
                         .HasColumnType("boolean")
@@ -58,6 +68,11 @@ namespace JobHuntTracker.Modules.Applications.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("position");
+
+                    b.Property<string>("SalaryRange")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("salary_range");
 
                     b.Property<string>("Status")
                         .IsRequired()

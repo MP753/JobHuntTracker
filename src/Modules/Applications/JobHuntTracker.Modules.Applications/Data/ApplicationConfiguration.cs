@@ -33,6 +33,18 @@ internal sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applic
         builder.Property(application => application.IsInSerbia)
             .HasColumnName("is_in_serbia");
 
+        builder.Property(application => application.ExpectedSalary)
+            .HasColumnName("expected_salary")
+            .HasMaxLength(Application.ExpectedSalaryMaxLength);
+
+        builder.Property(application => application.SalaryRange)
+            .HasColumnName("salary_range")
+            .HasMaxLength(Application.SalaryRangeMaxLength);
+
+        builder.Property(application => application.Conclusion)
+            .HasColumnName("conclusion")
+            .HasMaxLength(Application.ConclusionMaxLength);
+
         builder.Property(application => application.Status)
             .HasColumnName("status")
             .HasConversion<string>()

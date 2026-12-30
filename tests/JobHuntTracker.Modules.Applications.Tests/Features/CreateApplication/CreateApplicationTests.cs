@@ -74,6 +74,89 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
     }
 
     [Fact]
+    public async Task OptionalDetails_AreSaved()
+    {
+        // Raw JSON names, because they are part of the API.
+        using HttpResponseMessage response = await Post(new
+        {
+            company = "With details",
+            position = "Developer",
+            jobDescription = "We are hiring.",
+            isB2B = true,
+            isInSerbia = false,
+            expectedSalary = "3500 EUR",
+            salaryRange = "3000-4000 EUR",
+            conclusion = "Svideli su mi se.\n\nDobar tim, čćžšđ",
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany("With details"));
+        Assert.Equal("3500 EUR", saved.ExpectedSalary);
+        Assert.Equal("3000-4000 EUR", saved.SalaryRange);
+        Assert.Equal("Svideli su mi se.\n\nDobar tim, čćžšđ", saved.Conclusion);
+    }
+
+    [Fact]
+    public async Task OptionalDetails_CanBeMissing()
+    {
+        using HttpResponseMessage response = await Post(
+            new CreateApplicationCommand("Without details", "Developer", "We are hiring.", false, false));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany("Without details"));
+        Assert.Null(saved.ExpectedSalary);
+        Assert.Null(saved.SalaryRange);
+        Assert.Null(saved.Conclusion);
+    }
+
+    [Fact]
+    public async Task LongestAllowedOptionalDetails_AreSavedWithoutSurroundingWhitespace()
+    {
+        string expectedSalary = Text(Application.ExpectedSalaryMaxLength);
+        string salaryRange = Text(Application.SalaryRangeMaxLength);
+        string conclusion = Text(Application.ConclusionMaxLength);
+        CreateApplicationCommand command = new("Longest details", "Developer", "We are hiring.", false, false)
+        {
+            ExpectedSalary = $" {expectedSalary} ",
+            SalaryRange = $" {salaryRange} ",
+            Conclusion = $" {conclusion}\n\n",
+        };
+
+        using HttpResponseMessage response = await Post(command);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany(command.Company));
+        Assert.Equal(expectedSalary, saved.ExpectedSalary);
+        Assert.Equal(salaryRange, saved.SalaryRange);
+        Assert.Equal(conclusion, saved.Conclusion);
+    }
+
+    [Fact]
+    public async Task InvalidOptionalDetails_AreRejectedPerField()
+    {
+        CreateApplicationCommand valid = new("Invalid details", "Developer", "We are hiring.", false, false);
+
+        using HttpResponseMessage tooLong = await Post(valid with
+        {
+            ExpectedSalary = Text(Application.ExpectedSalaryMaxLength + 1),
+            SalaryRange = Text(Application.SalaryRangeMaxLength + 1),
+            Conclusion = Text(Application.ConclusionMaxLength + 1),
+        });
+        using HttpResponseMessage nullCharacters = await Post(valid with
+        {
+            ExpectedSalary = "a\0b",
+            SalaryRange = "a\0b",
+            Conclusion = "a\0b",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(["conclusion", "expectedSalary", "salaryRange"], await InvalidFields(tooLong));
+        Assert.Equal(HttpStatusCode.BadRequest, nullCharacters.StatusCode);
+        Assert.Equal(["conclusion", "expectedSalary", "salaryRange"], await InvalidFields(nullCharacters));
+        Assert.Empty(await FindByCompany(valid.Company));
+    }
+
+    [Fact]
     public async Task EmptyFields_AreRejectedPerField()
     {
         int countBefore = await Count();
