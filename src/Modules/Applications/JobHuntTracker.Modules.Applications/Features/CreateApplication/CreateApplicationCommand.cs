@@ -8,4 +8,11 @@ public sealed record CreateApplicationCommand(
     string Position,
     string JobDescription,
     bool? IsB2B,
-    bool? IsInSerbia) : ICommand<Guid>;
+    bool? IsInSerbia) : ICommand<Guid>
+{
+    public string? ExpectedSalary { get; init; }
+
+    public string? SalaryRange { get; init; }
+
+    public string? Conclusion { get; init; }
+}

@@ -7,6 +7,9 @@ public sealed class Application
     public const int CompanyMaxLength = 200;
     public const int PositionMaxLength = 200;
     public const int JobDescriptionMaxLength = 20_000;
+    public const int ExpectedSalaryMaxLength = 100;
+    public const int SalaryRangeMaxLength = 100;
+    public const int ConclusionMaxLength = 5_000;
 
     // Used by EF Core only.
     private Application()
@@ -27,6 +30,15 @@ public sealed class Application
 
     /// <summary>The job is in Serbia.</summary>
     public bool IsInSerbia { get; private set; }
+
+    /// <summary>The salary the candidate asked for.</summary>
+    public string? ExpectedSalary { get; private set; }
+
+    /// <summary>The salary range the company offers.</summary>
+    public string? SalaryRange { get; private set; }
+
+    /// <summary>The candidate's own opinion, for example after an interview.</summary>
+    public string? Conclusion { get; private set; }
 
     public ApplicationStatus Status { get; private set; }
 
@@ -87,4 +99,35 @@ public sealed class Application
 
         return Result.Success(application);
     }
+
+    /// <summary>Sets the optional details. Blank text means that there is no value.</summary>
+    public Result SetDetails(string? expectedSalary, string? salaryRange, string? conclusion)
+    {
+        string? trimmedExpectedSalary = TrimToNull(expectedSalary);
+        if (trimmedExpectedSalary?.Length > ExpectedSalaryMaxLength)
+        {
+            return Result.Failure(ApplicationErrors.ExpectedSalaryTooLong);
+        }
+
+        string? trimmedSalaryRange = TrimToNull(salaryRange);
+        if (trimmedSalaryRange?.Length > SalaryRangeMaxLength)
+        {
+            return Result.Failure(ApplicationErrors.SalaryRangeTooLong);
+        }
+
+        string? trimmedConclusion = TrimToNull(conclusion);
+        if (trimmedConclusion?.Length > ConclusionMaxLength)
+        {
+            return Result.Failure(ApplicationErrors.ConclusionTooLong);
+        }
+
+        ExpectedSalary = trimmedExpectedSalary;
+        SalaryRange = trimmedSalaryRange;
+        Conclusion = trimmedConclusion;
+
+        return Result.Success();
+    }
+
+    private static string? TrimToNull(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

@@ -23,9 +23,16 @@ internal sealed class CreateApplicationCommandHandler(ApplicationsDbContext dbCo
             return Result.Failure<Guid>(result.Error);
         }
 
-        dbContext.Applications.Add(result.Value);
+        Application application = result.Value;
+        Result details = application.SetDetails(command.ExpectedSalary, command.SalaryRange, command.Conclusion);
+        if (details.IsFailure)
+        {
+            return Result.Failure<Guid>(details.Error);
+        }
+
+        dbContext.Applications.Add(application);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(result.Value.Id);
+        return Result.Success(application.Id);
     }
 }
