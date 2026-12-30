@@ -1,2 +1,3 @@
-# Git on Windows would check scripts out with CRLF, which bash cannot run.
+# Git on Windows would check scripts out with CRLF, which bash cannot run and Perl can misread.
 *.sh text eol=lf
+*.pl text eol=lf
