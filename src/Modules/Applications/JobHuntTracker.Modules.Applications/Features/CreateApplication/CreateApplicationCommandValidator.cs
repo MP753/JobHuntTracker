@@ -10,6 +10,8 @@ internal sealed class CreateApplicationCommandValidator : AbstractValidator<Crea
         ValidateText(RuleFor(command => command.Company), Application.CompanyMaxLength);
         ValidateText(RuleFor(command => command.Position), Application.PositionMaxLength);
         ValidateText(RuleFor(command => command.JobDescription), Application.JobDescriptionMaxLength);
+        RuleFor(command => command.IsB2B).NotNull();
+        RuleFor(command => command.IsInSerbia).NotNull();
     }
 
     private static void ValidateText(IRuleBuilder<CreateApplicationCommand, string> rule, int maxLength)

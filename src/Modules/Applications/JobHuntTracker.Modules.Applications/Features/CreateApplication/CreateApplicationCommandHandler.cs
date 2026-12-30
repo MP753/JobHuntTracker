@@ -9,10 +9,13 @@ internal sealed class CreateApplicationCommandHandler(ApplicationsDbContext dbCo
 {
     public async Task<Result<Guid>> Handle(CreateApplicationCommand command, CancellationToken cancellationToken)
     {
+        // The validator has already rejected missing flags.
         Result<Application> result = Application.Create(
             command.Company,
             command.Position,
             command.JobDescription,
+            command.IsB2B!.Value,
+            command.IsInSerbia!.Value,
             timeProvider.GetUtcNow().UtcDateTime);
 
         if (result.IsFailure)

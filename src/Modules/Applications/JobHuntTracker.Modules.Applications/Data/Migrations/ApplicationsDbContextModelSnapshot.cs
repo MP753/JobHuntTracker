@@ -39,6 +39,14 @@ namespace JobHuntTracker.Modules.Applications.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<bool>("IsB2B")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_b2b");
+
+                    b.Property<bool>("IsInSerbia")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_serbia");
+
                     b.Property<string>("JobDescription")
                         .IsRequired()
                         .HasMaxLength(20000)

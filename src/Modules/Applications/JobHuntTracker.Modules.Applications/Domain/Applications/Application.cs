@@ -22,6 +22,12 @@ public sealed class Application
     /// <summary>The text of the job ad, kept because ads are often taken down.</summary>
     public string JobDescription { get; private set; } = string.Empty;
 
+    /// <summary>The work is done under a B2B contract, not as an employee.</summary>
+    public bool IsB2B { get; private set; }
+
+    /// <summary>The job is in Serbia.</summary>
+    public bool IsInSerbia { get; private set; }
+
     public ApplicationStatus Status { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
@@ -30,6 +36,8 @@ public sealed class Application
         string company,
         string position,
         string jobDescription,
+        bool isB2B,
+        bool isInSerbia,
         DateTime createdAtUtc)
     {
         if (string.IsNullOrWhiteSpace(company))
@@ -71,6 +79,8 @@ public sealed class Application
             Company = trimmedCompany,
             Position = trimmedPosition,
             JobDescription = trimmedJobDescription,
+            IsB2B = isB2B,
+            IsInSerbia = isInSerbia,
             Status = ApplicationStatus.Applied,
             CreatedAtUtc = createdAtUtc,
         };

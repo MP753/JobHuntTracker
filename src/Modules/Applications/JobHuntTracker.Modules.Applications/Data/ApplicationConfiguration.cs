@@ -27,6 +27,12 @@ internal sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applic
             .HasColumnName("job_description")
             .HasMaxLength(Application.JobDescriptionMaxLength);
 
+        builder.Property(application => application.IsB2B)
+            .HasColumnName("is_b2b");
+
+        builder.Property(application => application.IsInSerbia)
+            .HasColumnName("is_in_serbia");
+
         builder.Property(application => application.Status)
             .HasColumnName("status")
             .HasConversion<string>()

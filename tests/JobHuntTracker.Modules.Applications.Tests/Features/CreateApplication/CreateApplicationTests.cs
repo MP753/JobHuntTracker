@@ -17,7 +17,7 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
     [Fact]
     public async Task ValidApplication_IsSavedAsApplied()
     {
-        CreateApplicationCommand command = new("Contoso", ".NET Developer", "We are hiring.\nJoin us! čćžšđ");
+        CreateApplicationCommand command = new("Contoso", ".NET Developer", "We are hiring.\nJoin us! čćžšđ", false, false);
         DateTime before = DateTime.UtcNow;
 
         using HttpResponseMessage response = await Post(command);
@@ -34,12 +34,51 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
         Assert.InRange(saved.CreatedAtUtc, before.AddSeconds(-1), DateTime.UtcNow.AddSeconds(1));
     }
 
+    // Different values, so that swapping the two flags fails.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task B2BAndSerbia_AreSaved(bool isB2B, bool isInSerbia)
+    {
+        string company = $"B2B {isB2B}, Serbia {isInSerbia}";
+
+        // Raw JSON names, because they are part of the API.
+        using HttpResponseMessage response = await Post(new
+        {
+            company,
+            position = "Developer",
+            jobDescription = "We are hiring.",
+            isB2B,
+            isInSerbia,
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Application saved = Assert.Single(await FindByCompany(company));
+        Assert.Equal(isB2B, saved.IsB2B);
+        Assert.Equal(isInSerbia, saved.IsInSerbia);
+    }
+
+    [Fact]
+    public async Task B2BAndSerbia_AreRequired()
+    {
+        using HttpResponseMessage response = await Post(new
+        {
+            company = "No flags",
+            position = "Developer",
+            jobDescription = "We are hiring.",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["isB2B", "isInSerbia"], await InvalidFields(response));
+        Assert.Empty(await FindByCompany("No flags"));
+    }
+
     [Fact]
     public async Task EmptyFields_AreRejectedPerField()
     {
         int countBefore = await Count();
 
-        using HttpResponseMessage response = await Post(new CreateApplicationCommand("", " ", ""));
+        using HttpResponseMessage response = await Post(new CreateApplicationCommand("", " ", "", false, false));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
@@ -52,7 +91,9 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
         using HttpResponseMessage response = await Post(new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
+        Assert.Equal(
+            ["company", "isB2B", "isInSerbia", "jobDescription", "position"],
+            await InvalidFields(response));
     }
 
     [Fact]
@@ -63,7 +104,9 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
         using HttpResponseMessage response = await Post(new CreateApplicationCommand(
             Text(Application.CompanyMaxLength + 1),
             Text(Application.PositionMaxLength + 1),
-            Text(Application.JobDescriptionMaxLength + 1)));
+            Text(Application.JobDescriptionMaxLength + 1),
+            false,
+            false));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
@@ -76,7 +119,9 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
         CreateApplicationCommand command = new(
             "Longest ad",
             "Developer",
-            Text(Application.JobDescriptionMaxLength));
+            Text(Application.JobDescriptionMaxLength),
+            false,
+            false);
 
         using HttpResponseMessage response = await Post(command);
 
@@ -93,7 +138,7 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
         string jobDescription = Text(Application.JobDescriptionMaxLength);
 
         using HttpResponseMessage response = await Post(
-            new CreateApplicationCommand($" {company} ", $" {position} ", $"{jobDescription}\n\n\n"));
+            new CreateApplicationCommand($" {company} ", $" {position} ", $"{jobDescription}\n\n\n", false, false));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Application saved = Assert.Single(await FindByCompany(company));
@@ -105,7 +150,7 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
     public async Task NullCharacters_AreRejectedPerField()
     {
         // PostgreSQL cannot store them in a text column.
-        using HttpResponseMessage response = await Post(new CreateApplicationCommand("a\0b", "a\0b", "a\0b"));
+        using HttpResponseMessage response = await Post(new CreateApplicationCommand("a\0b", "a\0b", "a\0b", false, false));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["company", "jobDescription", "position"], await InvalidFields(response));
@@ -115,7 +160,7 @@ public sealed class CreateApplicationTests(ApiFixture api) : IClassFixture<ApiFi
     public async Task QueryString_DoesNotOverrideTheBody()
     {
         using HttpResponseMessage response = await Post(
-            new CreateApplicationCommand("From body", "Developer", "We are hiring."),
+            new CreateApplicationCommand("From body", "Developer", "We are hiring.", false, false),
             "?company=From%20query");
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
