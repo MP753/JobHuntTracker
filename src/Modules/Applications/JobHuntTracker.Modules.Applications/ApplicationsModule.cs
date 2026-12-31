@@ -1,6 +1,7 @@
 using FluentValidation;
 using JobHuntTracker.Common;
 using JobHuntTracker.Modules.Applications.Data;
+using JobHuntTracker.Modules.Applications.Features.CreateApplication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -26,4 +27,7 @@ public static class ApplicationsModule
 
         return services;
     }
+
+    public static IMcpServerBuilder AddApplicationsMcpTools(this IMcpServerBuilder builder) =>
+        builder.WithTools<CreateApplicationMcpTool>();
 }
