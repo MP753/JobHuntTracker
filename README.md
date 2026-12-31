@@ -7,6 +7,8 @@ programmer. Work in progress.
 
 - `POST /api/applications` saves an application together with the text of the job ad, because ads
   are often taken down.
+- The same use case is an MCP tool, `create_application`: paste a job ad into Claude Code, and it fills in
+  the fields and saves the application.
 
 ## How it is built
 
@@ -47,6 +49,21 @@ You need the .NET 10 SDK and Docker.
 4. Start the API on http://localhost:5080:
 
        dotnet run --project src/JobHuntTracker.Api
+
+## Save a job ad from Claude Code
+
+The API is also an MCP server at `http://localhost:5080/mcp`, and [.mcp.json](.mcp.json) connects Claude
+Code to it. The AI model reads the ad; the API only validates and saves the fields.
+
+1. Start PostgreSQL and the API as described above, then open Claude Code in this folder.
+2. Approve the `jobhunt` server when Claude Code asks. If the API was not running yet, reconnect it with
+   `/mcp`.
+3. Paste the ad and ask Claude to save it. It is instructed to show you the fields and wait for your
+   confirmation first.
+
+The server has no authentication. Other machines cannot reach it only because the API listens on
+`localhost`, so do not change that address. The `Host` and `Origin` checks stop web pages in your browser
+from calling it; they do not replace authentication.
 
 ## Run the tests
 
