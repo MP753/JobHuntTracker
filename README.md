@@ -53,3 +53,16 @@ You need the .NET 10 SDK and Docker.
 Docker must be running: the API tests start their own temporary PostgreSQL container.
 
     dotnet test JobHuntTracker.slnx
+
+## Open pull requests from Claude Code (optional)
+
+[.mcp.json](.mcp.json) connects Claude Code to GitHub's MCP server, limited to one tool:
+`create_pull_request`. The application does not need it.
+
+1. Create a fine-grained GitHub token for this repository only, with **Pull requests: Read and write**
+   and **Contents: Read-only**. Let it expire in 90 days or less.
+2. Store it in a user environment variable named `GITHUB_PAT`, never in a file in the repository.
+3. Restart the editor and approve the `github` server when Claude Code asks.
+
+The one-tool limit applies only to the MCP server. Any program you run can read the token, so its
+permissions and expiry are the real protection.
